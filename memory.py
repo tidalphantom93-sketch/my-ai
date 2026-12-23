@@ -31,7 +31,18 @@ def setup():
                 FOREIGN KEY (chat_id) REFERENCES chats(id)
             )
         """)
-
+        db.execute("""
+            CREATE TABLE IF NOT EXISTS tasks (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                project TEXT NOT NULL,
+                category TEXT NOT NULL,
+                title TEXT NOT NULL,
+                description TEXT,
+                priority TEXT DEFAULT 'Medium',
+                status TEXT DEFAULT 'Pending',
+                created_at TEXT NOT NULL
+            )
+        """)
         # Preserve and migrate the old memory table.
         old_table = db.execute("""
             SELECT name FROM sqlite_master
@@ -176,4 +187,65 @@ def delete_chat(chat_id):
         db.execute(
             "DELETE FROM chats WHERE id=?",
             (chat_id,)
+        )
+def create_task(project, category, title,
+                description="", priority="Medium"):
+
+    with connect() as db:
+        db.execute("""
+            INSERT INTO tasks (
+                project, category, title,
+                description, priority, status, created_at
+            )
+            VALUES (?, ?, ?, ?, ?, 'Pending', ?)
+        """, (
+            project,
+            category,
+            title,
+            description,
+            priority,
+            datetime.now().isoformat()
+        ))
+
+
+def get_tasks(project=None):
+
+    with connect() as db:
+
+        if project:
+            rows = db.execute("""
+                SELECT * FROM tasks
+                WHERE project=?
+                ORDER BY id
+            """, (project,)).fetchall()
+        else:
+            rows = db.execute("""
+                SELECT * FROM tasks
+                ORDER BY id
+            """).fetchall()
+
+    return rows
+
+
+def update_task_status(task_id, status):
+
+    allowed = ["Pending", "In Progress", "Completed"]
+
+    if status not in allowed:
+        raise ValueError("Invalid task status")
+
+    with connect() as db:
+        db.execute("""
+            UPDATE tasks
+            SET status=?
+            WHERE id=?
+        """, (status, task_id))
+
+
+def delete_task(task_id):
+
+    with connect() as db:
+        db.execute(
+            "DELETE FROM tasks WHERE id=?",
+            (task_id,)
         )
