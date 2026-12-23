@@ -1,7 +1,7 @@
 
 import streamlit as st
 
-from agent import run_agent
+from agent import run_agent, run_planner
 from memory import (
     setup,
     save_memory,
@@ -394,7 +394,15 @@ if prompt:
                     chat_id=chat_id
                 )
 
-                answer = run_agent(history)
+                                if prompt.lower().startswith("/plan "):
+                    goal = prompt[6:].strip()
+
+                    if not goal:
+                        answer = "Please describe the goal you want me to plan."
+                    else:
+                        answer = run_planner(goal)
+                else:
+                    answer = run_agent(history)
 
                 st.markdown(answer)
 
