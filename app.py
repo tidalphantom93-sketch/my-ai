@@ -394,7 +394,7 @@ if prompt:
                     chat_id=chat_id
                 )
 
-                                if prompt.lower().startswith("/plan "):
+                 if prompt.lower().startswith("/plan "):
                     goal = prompt[6:].strip()
 
                     if not goal:
