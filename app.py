@@ -1,7 +1,7 @@
 
 import streamlit as st
-import os
-from groq import Groq
+from agent import run_agent
+from memory import setup, save_memory, get_memories
 
 st.set_page_config(
     page_title="My AI Agent",
@@ -9,55 +9,50 @@ st.set_page_config(
     layout="wide"
 )
 
+setup()
+
 st.title("🤖 My AI Agent")
-st.caption("Your personal intelligent assistant")
+st.caption("Your personal intelligent workspace")
 
 with st.sidebar:
-    st.title("Workspace")
-    st.write("AI Assistant")
-    st.write("Status: Online")
+    st.title("Control Centre")
+    st.write("🧠 Memory: Active")
+    st.write("⚡ AI Brain: Groq")
+    st.write("🌐 Browser: Coming soon")
+
+    if st.button("Clear conversation memory"):
+        from memory import clear_memory
+        clear_memory()
+        st.rerun()
 
 if "GROQ_API_KEY" not in st.secrets:
-    st.error("Please configure your Groq API key.")
+    st.error("Please configure your Groq API key in Streamlit Secrets.")
     st.stop()
 
-client = Groq(api_key=st.secrets["GROQ_API_KEY"])
-
-if "messages" not in st.session_state:
-    st.session_state.messages = []
-
-for message in st.session_state.messages:
+# Display saved conversations
+for message in get_memories():
     with st.chat_message(message["role"]):
         st.markdown(message["content"])
 
-prompt = st.chat_input("Give your AI a task...")
+# Chat interface
+prompt = st.chat_input("What would you like me to do?")
 
 if prompt:
-    st.session_state.messages.append(
-        {"role": "user", "content": prompt}
-    )
+    save_memory("user", prompt)
 
     with st.chat_message("user"):
         st.markdown(prompt)
 
     with st.chat_message("assistant"):
         with st.spinner("Thinking..."):
-            response = client.chat.completions.create(
-                model="llama-3.3-70b-versatile",
-                messages=[
-                    {
-                        "role": "system",
-                        "content": "You are a helpful AI agent. "
-                        "Plan tasks, explain your approach and "
-                        "ask permission before external actions."
-                    },
-                    *st.session_state.messages
-                ]
-            )
+            try:
+                history = get_memories()
+                answer = run_agent(history)
 
-            answer = response.choices[0].message.content
-            st.markdown(answer)
+                st.markdown(answer)
+                save_memory("assistant", answer)
 
-    st.session_state.messages.append(
-        {"role": "assistant", "content": answer}
-    )
+            except Exception as error:
+                st.error(f"Error: {error}")
+
+
