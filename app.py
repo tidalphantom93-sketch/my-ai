@@ -387,14 +387,13 @@ if prompt:
 
         with st.spinner("NOD is thinking..."):
 
-            try:
-
+                        try:
                 history = get_memories(
                     limit=30,
                     chat_id=chat_id
                 )
 
-                 if prompt.lower().startswith("/plan "):
+                if prompt.lower().startswith("/plan "):
                     goal = prompt[6:].strip()
 
                     if not goal:
