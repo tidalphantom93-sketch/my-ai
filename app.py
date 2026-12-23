@@ -11,7 +11,7 @@ st.set_page_config(
 
 setup()
 
-st.title("🤖 My AI Agent")
+st.title("Nod")
 st.caption("Your personal intelligent workspace")
 
 with st.sidebar:
