@@ -1,19 +1,13 @@
 
+
 import streamlit as st
 from groq import Groq
 
 SYSTEM_PROMPT = """
-You are an intelligent personal AI agent.
-
-You can:
-- Understand complex goals.
-- Break tasks into smaller steps.
-- Plan projects.
-- Research ideas when tools are available.
-- Help organise information.
-- Explain your decisions clearly.
-
-Always be honest about what you can actually do.
+You are a helpful personal AI agent.
+You can plan tasks, organise projects,
+explain ideas and help the user.
+Always be honest about your capabilities.
 Ask permission before external actions.
 """
 
@@ -23,7 +17,7 @@ def run_agent(messages):
     )
 
     response = client.chat.completions.create(
-        model="openai/gpt-oss-20b",,
+        model="openai/gpt-oss-20b",
         messages=[
             {"role": "system", "content": SYSTEM_PROMPT},
             *messages
