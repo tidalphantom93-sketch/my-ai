@@ -1,57 +1,415 @@
 
 import streamlit as st
+
 from agent import run_agent
-from memory import setup, save_memory, get_memories
+from memory import (
+    setup,
+    save_memory,
+    get_memories,
+    get_chats,
+    create_chat,
+    clear_memory,
+    delete_chat
+)
+
+# --------------------------------------------------
+# PAGE CONFIGURATION
+# --------------------------------------------------
 
 st.set_page_config(
     page_title="NOD | AI Workspace",
-    page_icon="nod-logo.png",
-    layout="wide"
+    page_icon="🩵",
+    layout="wide",
+    initial_sidebar_state="expanded"
 )
 
 setup()
 
-st.title("Nod")
-st.caption("Your personal intelligent workspace")
+# --------------------------------------------------
+# LIGHT THEME DESIGN
+# --------------------------------------------------
 
-with st.sidebar:
-    st.image("nod-logo.png", width=350)
-    st.title("NOD")
-    st.caption("Your Personal AI Workspace")
+st.markdown("""
+<style>
+    .stApp {
+        background: #F7F9FC;
+        color: #202938;
+    }
 
-    if st.button("Clear conversation memory"):
-        from memory import clear_memory
-        clear_memory()
-        st.rerun()
+    [data-testid="stSidebar"] {
+        background: #FFFFFF;
+        border-right: 1px solid #E8EDF3;
+    }
 
-if "GROQ_API_KEY" not in st.secrets:
-    st.error("Please configure your Groq API key in Streamlit Secrets.")
+    .main .block-container {
+        max-width: 1050px;
+        padding-top: 2rem;
+        padding-bottom: 7rem;
+    }
+
+    .nod-heading {
+        font-size: 38px;
+        font-weight: 750;
+        color: #182538;
+        letter-spacing: -1.5px;
+        margin-bottom: 0;
+    }
+
+    .nod-subtitle {
+        color: #8290A3;
+        font-size: 14px;
+        margin-top: 4px;
+    }
+
+    .nod-card {
+        background: white;
+        border: 1px solid #E7EDF4;
+        border-radius: 16px;
+        padding: 18px;
+        min-height: 105px;
+    }
+
+    .nod-card-title {
+        font-weight: 650;
+        color: #26374D;
+        margin-bottom: 5px;
+    }
+
+    .nod-card-description {
+        font-size: 13px;
+        color: #8290A3;
+    }
+
+    div.stButton > button {
+        border-radius: 11px;
+        border: 1px solid #E4EAF1;
+        background: white;
+        color: #26374D;
+        transition: 0.2s;
+    }
+
+    div.stButton > button:hover {
+        border-color: #55C9E0;
+        color: #278DAA;
+        background: #F0FAFD;
+    }
+
+    [data-testid="stChatMessage"] {
+        background: white;
+        border: 1px solid #E9EEF4;
+        border-radius: 15px;
+        padding: 16px;
+        margin-bottom: 12px;
+    }
+
+    [data-testid="stChatInput"] {
+        border-radius: 15px;
+    }
+
+    .status-online {
+        color: #159B70;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    footer {
+        visibility: hidden;
+    }
+</style>
+""", unsafe_allow_html=True)
+
+
+# --------------------------------------------------
+# SESSION STATE
+# --------------------------------------------------
+
+if "chat_id" not in st.session_state:
+    chats = get_chats()
+
+    if chats:
+        st.session_state.chat_id = chats[0]["id"]
+    else:
+        st.session_state.chat_id = create_chat()
+
+if "pending_prompt" not in st.session_state:
+    st.session_state.pending_prompt = None
+
+
+# --------------------------------------------------
+# API KEY CHECK
+# --------------------------------------------------
+
+try:
+    api_key = st.secrets["GROQ_API_KEY"]
+except Exception:
+    st.error(
+        "NOD cannot connect to Groq. "
+        "Please check GROQ_API_KEY in Streamlit Secrets."
+    )
     st.stop()
 
-# Display saved conversations
-for message in get_memories():
-    with st.chat_message(message["role"]):
-        st.markdown(message["content"])
 
-# Chat interface
-prompt = st.chat_input("What would you like me to do?")
+# --------------------------------------------------
+# SIDEBAR
+# --------------------------------------------------
+
+with st.sidebar:
+
+    st.image("nod-logo.png", width=105)
+
+    st.markdown("## NOD")
+    st.caption("Your Personal AI Workspace")
+
+    st.markdown(
+        '<p class="status-online">● AI SYSTEM ONLINE</p>',
+        unsafe_allow_html=True
+    )
+
+    st.divider()
+
+    if st.button(
+        "＋  New conversation",
+        use_container_width=True
+    ):
+        st.session_state.chat_id = create_chat()
+        st.session_state.pending_prompt = None
+        st.rerun()
+
+    st.markdown("### Your conversations")
+
+    chats = get_chats()
+
+    for chat in chats:
+        active = chat["id"] == st.session_state.chat_id
+
+        label = ("● " if active else "○ ") + chat["title"]
+
+        if st.button(
+            label,
+            key=f"chat_{chat['id']}",
+            use_container_width=True
+        ):
+            st.session_state.chat_id = chat["id"]
+            st.session_state.pending_prompt = None
+            st.rerun()
+
+    st.divider()
+
+    st.caption("NOD SETTINGS")
+
+    if st.button("Clear current conversation",
+                 use_container_width=True):
+        clear_memory(st.session_state.chat_id)
+        st.rerun()
+
+    if st.button("Delete current conversation",
+                 use_container_width=True):
+        old_id = st.session_state.chat_id
+        delete_chat(old_id)
+
+        chats = get_chats()
+
+        if chats:
+            st.session_state.chat_id = chats[0]["id"]
+        else:
+            st.session_state.chat_id = create_chat()
+
+        st.rerun()
+
+    st.divider()
+
+    st.caption("Powered by Groq AI")
+    st.caption("NOD Workspace v1.0")
+
+
+# --------------------------------------------------
+# MAIN HEADER
+# --------------------------------------------------
+
+st.markdown(
+    '<div class="nod-heading">NOD</div>',
+    unsafe_allow_html=True
+)
+
+st.markdown(
+    '<div class="nod-subtitle">'
+    'Your personal intelligent workspace'
+    '</div>',
+    unsafe_allow_html=True
+)
+
+st.write("")
+
+
+# --------------------------------------------------
+# LOAD CURRENT CHAT
+# --------------------------------------------------
+
+chat_id = st.session_state.chat_id
+history = get_memories(chat_id=chat_id)
+
+
+# --------------------------------------------------
+# WELCOME SCREEN
+# --------------------------------------------------
+
+if not history:
+
+    st.write("")
+    st.write("")
+
+    st.markdown("## What can I help you with today?")
+
+    st.caption(
+        "Ask NOD anything, explore an idea or organise your next project."
+    )
+
+    st.write("")
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+        st.markdown("""
+        <div class="nod-card">
+            <div class="nod-card-title">🧠 Brainstorm ideas</div>
+            <div class="nod-card-description">
+                Explore ideas and solve problems.
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
+
+        if st.button(
+            "Brainstorm with NOD →",
+            use_container_width=True
+        ):
+            st.session_state.pending_prompt = (
+                "Help me brainstorm some interesting ideas."
+            )
+            st.rerun()
+
+        st.markdown("""
+        <div class="nod-card">
+            <div class="nod-card-title">📚 Learn something</div>
+            <div class="nod-card-description">
+                Understand difficult topics step by step.
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
+
+        if st.button(
+            "Help me learn →",
+            use_container_width=True
+        ):
+            st.session_state.pending_prompt = (
+                "Teach me something interesting step by step."
+            )
+            st.rerun()
+
+    with col2:
+        st.markdown("""
+        <div class="nod-card">
+            <div class="nod-card-title">📅 Plan my day</div>
+            <div class="nod-card-description">
+                Organise tasks and priorities.
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
+
+        if st.button(
+            "Plan my day →",
+            use_container_width=True
+        ):
+            st.session_state.pending_prompt = (
+                "Help me create a productive daily plan."
+            )
+            st.rerun()
+
+        st.markdown("""
+        <div class="nod-card">
+            <div class="nod-card-title">🚀 Start a project</div>
+            <div class="nod-card-description">
+                Turn an idea into an actionable project.
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
+
+        if st.button(
+            "Start a project →",
+            use_container_width=True
+        ):
+            st.session_state.pending_prompt = (
+                "Help me plan a new project."
+            )
+            st.rerun()
+
+
+# --------------------------------------------------
+# DISPLAY CHAT HISTORY
+# --------------------------------------------------
+
+else:
+
+    for message in history:
+
+        display_role = (
+            "assistant"
+            if message["role"] == "assistant"
+            else "user"
+        )
+
+        with st.chat_message(display_role):
+            st.markdown(message["content"])
+
+
+# --------------------------------------------------
+# CHAT INPUT
+# --------------------------------------------------
+
+prompt = st.chat_input("Message NOD...")
+
+if st.session_state.pending_prompt:
+    prompt = st.session_state.pending_prompt
+    st.session_state.pending_prompt = None
+
+
+# --------------------------------------------------
+# SEND MESSAGE TO NOD
+# --------------------------------------------------
 
 if prompt:
-    save_memory("user", prompt)
+
+    save_memory("user", prompt, chat_id)
 
     with st.chat_message("user"):
         st.markdown(prompt)
 
     with st.chat_message("assistant"):
-        with st.spinner("Thinking..."):
+
+        with st.spinner("NOD is thinking..."):
+
             try:
-                history = get_memories()
+
+                history = get_memories(
+                    limit=30,
+                    chat_id=chat_id
+                )
+
                 answer = run_agent(history)
 
                 st.markdown(answer)
-                save_memory("assistant", answer)
+
+                save_memory(
+                    "assistant",
+                    answer,
+                    chat_id
+                )
 
             except Exception as error:
-                st.error(f"Error: {error}")
+
+                st.error(
+                    f"NOD encountered an error: {error}"
+                )
+
+    st.rerun()
 
 
