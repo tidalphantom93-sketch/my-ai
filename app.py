@@ -4,9 +4,10 @@ from agent import run_agent
 from memory import setup, save_memory, get_memories
 
 st.set_page_config(
-    page_title="My AI Agent",
-    page_icon="🤖",
+    page_title="NOD | AI Workspace",
+    page_icon="nod-logo.png",
     layout="wide"
+)
 )
 
 setup()
@@ -15,10 +16,9 @@ st.title("🤖 My AI Agent")
 st.caption("Your personal intelligent workspace")
 
 with st.sidebar:
-    st.title("Control Centre")
-    st.write("🧠 Memory: Active")
-    st.write("⚡ AI Brain: Groq")
-    st.write("🌐 Browser: Coming soon")
+    st.image("nod-logo.png", width=130)
+    st.title("NOD")
+    st.caption("Your Personal AI Workspace")
 
     if st.button("Clear conversation memory"):
         from memory import clear_memory
