@@ -224,7 +224,94 @@ with st.sidebar:
 
     st.caption("Powered by Groq AI")
     st.caption("NOD Workspace v1.0")
+# --------------------------------------------------
+# NOD TASK BOARD
+# --------------------------------------------------
 
+with st.sidebar:
+    st.divider()
+
+    page = st.radio(
+        "WORKSPACE",
+        ["AI Chat", "Task Board"]
+    )
+
+if page == "Task Board":
+
+    st.title("🗂️ NOD Task Board")
+    st.caption("Manage your projects and track progress.")
+
+    tasks = get_tasks()
+
+    if not tasks:
+        st.info("No tasks yet. Ask NOD to create a project plan first.")
+
+    else:
+        projects = sorted(set(task[1] for task in tasks))
+
+        for project in projects:
+
+            project_tasks = [
+                task for task in tasks
+                if task[1] == project
+            ]
+
+            completed = sum(
+                task[6] == "Completed"
+                for task in project_tasks
+            )
+
+            progress = completed / len(project_tasks)
+
+            st.subheader(project)
+            st.progress(progress)
+
+            st.caption(
+                f"{completed} of {len(project_tasks)} tasks completed"
+            )
+
+            categories = sorted(
+                set(task[2] for task in project_tasks)
+            )
+
+            for category in categories:
+
+                with st.expander(category):
+
+                    for task in project_tasks:
+                        if task[2] != category:
+                            continue
+
+                        task_id = task[0]
+
+                        st.markdown(f"**{task[3]}**")
+                        st.caption(
+                            f"{task[4] or ''} · Priority: {task[5]}"
+                        )
+
+                        status = st.selectbox(
+                            "Status",
+                            ["Pending", "In Progress", "Completed"],
+                            index=[
+                                "Pending",
+                                "In Progress",
+                                "Completed"
+                            ].index(task[6]),
+                            key=f"status_{task_id}"
+                        )
+
+                        if status != task[6]:
+                            update_task_status(task_id, status)
+                            st.rerun()
+
+                        if st.button(
+                            "Delete task",
+                            key=f"delete_{task_id}"
+                        ):
+                            delete_task(task_id)
+                            st.rerun()
+
+    st.stop()
 
 # --------------------------------------------------
 # MAIN HEADER
