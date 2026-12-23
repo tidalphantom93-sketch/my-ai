@@ -387,7 +387,7 @@ if prompt:
 
         with st.spinner("NOD is thinking..."):
 
-                        try:
+            try:
                 history = get_memories(
                     limit=30,
                     chat_id=chat_id
@@ -400,6 +400,7 @@ if prompt:
                         answer = "Please describe the goal you want me to plan."
                     else:
                         answer = run_planner(goal)
+
                 else:
                     answer = run_agent(history)
 
@@ -412,11 +413,9 @@ if prompt:
                 )
 
             except Exception as error:
-
                 st.error(
                     f"NOD encountered an error: {error}"
                 )
 
     st.rerun()
-
 
