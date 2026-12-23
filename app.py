@@ -15,7 +15,7 @@ st.title("🤖 My AI Agent")
 st.caption("Your personal intelligent workspace")
 
 with st.sidebar:
-    st.image("nod-logo.png", width=400)
+    st.image("nod-logo.png", width=350)
     st.title("NOD")
     st.caption("Your Personal AI Workspace")
 
