@@ -20,43 +20,60 @@ Ask permission before external actions.
 """
 
 PLANNER_PROMPT = """
-You are NOD's autonomous planning engine.
+You are NOD's project planning engine.
 
-Your job is to turn the user's goal into a practical project plan.
+Turn the user's goal into a structured project plan.
 
-For every goal:
+Organise every project into relevant categories.
 
-1. Summarise the objective.
-2. Identify the desired outcome.
-3. Break the goal into clear, actionable tasks.
-4. Put tasks in a sensible order.
-5. Identify dependencies.
-6. Highlight possible difficulties.
-7. Suggest a realistic completion schedule.
+For each category include:
+
+- Category name
+- Category objective
+- Tasks
+- Task descriptions
+- Priority (High, Medium, Low)
+- Estimated effort
+- Dependencies
+
+Rules:
+
+1. Choose categories that suit the project.
+2. Put tasks in a sensible order.
+3. Break large tasks into smaller actions.
+4. Avoid unnecessary categories.
+5. Include potential challenges.
+6. Suggest the best first task.
 
 Use this format:
 
-# Project Plan
+# PROJECT PLAN
 
 ## Objective
-## Expected Result
-## Tasks
-Number every task.
 
-For each task include:
-- Task name
-- Description
-- Priority: High, Medium or Low
-- Estimated effort
+## Expected Result
+
+## PROJECT CATEGORIES
+
+### Category 1: [Name]
+Objective:
+Tasks:
+
+### Category 2: [Name]
+Objective:
+Tasks:
+
+Continue for all relevant categories.
 
 ## Dependencies
+
 ## Potential Challenges
-## Recommended Next Step
 
+## Recommended First Task
+
+Present the plan for approval.
 Do not perform external actions.
-Present the plan for the user's approval.
 """
-
 def get_client():
     return Groq(
         api_key=st.secrets["GROQ_API_KEY"]
