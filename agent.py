@@ -1,4 +1,4 @@
-
+import json
 import streamlit as st
 from groq import Groq
 
@@ -20,59 +20,39 @@ Ask permission before external actions.
 """
 
 PLANNER_PROMPT = """
-You are NOD's project planning engine.
+You are NOD's intelligent project planning engine.
 
-Turn the user's goal into a structured project plan.
+Turn the user's goal into a practical project plan.
 
-Organise every project into relevant categories.
+Return ONLY valid JSON. Do not use Markdown code fences.
 
-For each category include:
+Use this exact structure:
 
-- Category name
-- Category objective
-- Tasks
-- Task descriptions
-- Priority (High, Medium, Low)
-- Estimated effort
-- Dependencies
+{
+    "project": "Project name",
+    "objective": "What the project aims to achieve",
+    "categories": [
+        {
+            "name": "Category name",
+            "objective": "Category objective",
+            "tasks": [
+                {
+                    "title": "Task name",
+                    "description": "What needs to be done",
+                    "priority": "High"
+                }
+            ]
+        }
+    ]
+}
 
 Rules:
-
-1. Choose categories that suit the project.
-2. Put tasks in a sensible order.
-3. Break large tasks into smaller actions.
-4. Avoid unnecessary categories.
-5. Include potential challenges.
-6. Suggest the best first task.
-
-Use this format:
-
-# PROJECT PLAN
-
-## Objective
-
-## Expected Result
-
-## PROJECT CATEGORIES
-
-### Category 1: [Name]
-Objective:
-Tasks:
-
-### Category 2: [Name]
-Objective:
-Tasks:
-
-Continue for all relevant categories.
-
-## Dependencies
-
-## Potential Challenges
-
-## Recommended First Task
-
-Present the plan for approval.
-Do not perform external actions.
+- Create relevant project categories.
+- Break large tasks into smaller actions.
+- Use High, Medium or Low priorities.
+- Include practical tasks.
+- Organise tasks in a sensible order.
+- Do not perform external actions.
 """
 def get_client():
     return Groq(
@@ -95,7 +75,6 @@ def run_agent(messages):
 
     return response.choices[0].message.content
 
-
 def run_planner(goal):
     client = get_client()
 
@@ -115,7 +94,6 @@ def run_planner(goal):
         max_completion_tokens=2048
     )
 
-    return response.choices[0].message.content
+    result = response.choices[0].message.content
 
-
-
+    return json.loads(result)
