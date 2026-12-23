@@ -8,7 +8,6 @@ st.set_page_config(
     page_icon="nod-logo.png",
     layout="wide"
 )
-)
 
 setup()
 
