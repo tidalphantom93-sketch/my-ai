@@ -313,7 +313,7 @@ if page == "Task Board":
                         ):
                             delete_task(task_id)
                             st.rerun()
-                        # SHOW SAVED WORK
+                            # SHOW SAVED WORK
                         output = get_task_output(task_id)
 
                         if output:
