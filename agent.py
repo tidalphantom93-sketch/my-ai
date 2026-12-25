@@ -93,7 +93,7 @@ def run_planner(goal):
         temperature=0.4,
         max_completion_tokens=2048
     )
-    def run_task(title, description, priority):
+def run_task(title, description, priority):
 
     client = get_client()
 
