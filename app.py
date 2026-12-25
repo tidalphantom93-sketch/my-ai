@@ -137,7 +137,8 @@ if "chat_id" not in st.session_state:
 
 if "pending_prompt" not in st.session_state:
     st.session_state.pending_prompt = None
-
+if "pending_plan" not in st.session_state:
+    st.session_state.pending_plan = None
 
 # --------------------------------------------------
 # API KEY CHECK
