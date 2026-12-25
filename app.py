@@ -313,7 +313,50 @@ if page == "Task Board":
                         ):
                             delete_task(task_id)
                             st.rerun()
+                        # SHOW SAVED WORK
+                        output = get_task_output(task_id)
 
+                        if output:
+                            with st.expander("View NOD's work"):
+                                st.markdown(output)
+
+                        # EXECUTE TASK
+                        if st.button(
+                            "🚀 Work on task",
+                            key=f"work_{task_id}",
+                            use_container_width=True
+                        ):
+
+                            update_task_status(
+                                task_id,
+                                "In Progress"
+                            )
+
+                            with st.spinner(
+                                "NOD is working on this task..."
+                            ):
+                                try:
+                                    output = run_task(
+                                        task[3],
+                                        task[4] or "",
+                                        task[5]
+                                    )
+
+                                    save_task_output(
+                                        task_id,
+                                        output
+                                    )
+
+                                    st.success(
+                                        "NOD has produced a result!"
+                                    )
+
+                                except Exception as error:
+                                    st.error(
+                                        f"Task execution failed: {error}"
+                                    )
+
+                            st.rerun()
     st.stop()
 
 # --------------------------------------------------
