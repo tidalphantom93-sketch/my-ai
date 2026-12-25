@@ -452,7 +452,82 @@ else:
         with st.chat_message(display_role):
             st.markdown(message["content"])
 
+# --------------------------------------------------
+# PROJECT PLAN APPROVAL
+# --------------------------------------------------
 
+if st.session_state.pending_plan:
+
+    plan = st.session_state.pending_plan
+
+    st.divider()
+
+    st.header("📋 Review Project Plan")
+
+    st.subheader(plan["project"])
+
+    st.write(plan["objective"])
+
+    total_tasks = 0
+
+    for category in plan["categories"]:
+
+        with st.expander(category["name"], expanded=True):
+
+            st.caption(category["objective"])
+
+            for task in category["tasks"]:
+
+                total_tasks += 1
+
+                st.markdown(
+                    f"**{task['title']}**"
+                )
+
+                st.caption(
+                    f"{task['description']} · "
+                    f"Priority: {task['priority']}"
+                )
+
+    st.write(f"Total tasks: {total_tasks}")
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+        if st.button(
+            "✅ Approve plan",
+            use_container_width=True
+        ):
+
+            for category in plan["categories"]:
+
+                for task in category["tasks"]:
+
+                    create_task(
+                        project=plan["project"],
+                        category=category["name"],
+                        title=task["title"],
+                        description=task["description"],
+                        priority=task["priority"]
+                    )
+
+            st.session_state.pending_plan = None
+
+            st.success("Project successfully added to your Task Board!")
+
+            st.rerun()
+
+    with col2:
+        if st.button(
+            "❌ Reject plan",
+            use_container_width=True
+        ):
+
+            st.session_state.pending_plan = None
+
+            st.info("Project plan rejected.")
+
+            st.rerun()
 # --------------------------------------------------
 # CHAT INPUT
 # --------------------------------------------------
@@ -479,7 +554,7 @@ if prompt:
 
         with st.spinner("NOD is thinking..."):
 
-            try:
+                        try:
                 history = get_memories(
                     limit=30,
                     chat_id=chat_id
@@ -490,8 +565,18 @@ if prompt:
 
                     if not goal:
                         answer = "Please describe the goal you want me to plan."
+
                     else:
-                        answer = run_planner(goal)
+                        plan = run_planner(goal)
+
+                        st.session_state.pending_plan = plan
+
+                        answer = (
+                            f"## Proposed project: {plan['project']}\n\n"
+                            f"{plan['objective']}\n\n"
+                            "I've prepared your project plan. "
+                            "Review it below and approve it when you're ready."
+                        )
 
                 else:
                     answer = run_agent(history)
@@ -508,6 +593,5 @@ if prompt:
                 st.error(
                     f"NOD encountered an error: {error}"
                 )
-
     st.rerun()
 
