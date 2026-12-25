@@ -13,7 +13,7 @@ from memory import (
     create_task,
     get_tasks,
     update_task_status,
-    delete_task
+    delete_task,
     save_task_output,
     get_task_output
 )
