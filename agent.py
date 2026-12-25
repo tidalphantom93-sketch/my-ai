@@ -93,6 +93,60 @@ def run_planner(goal):
         temperature=0.4,
         max_completion_tokens=2048
     )
+    def run_task(title, description, priority):
+
+    client = get_client()
+
+    task_prompt = f"""
+You are NOD, an intelligent guided AI agent.
+
+Your job is to work on an approved project task.
+
+TASK:
+{title}
+
+DESCRIPTION:
+{description}
+
+PRIORITY:
+{priority}
+
+Instructions:
+
+1. Understand the task.
+2. Work through it carefully.
+3. Produce a useful, practical result.
+4. Break down complicated work into steps.
+5. Explain anything the user needs to do themselves.
+6. Be honest about anything you cannot complete.
+
+Do not claim to have changed files, accounts or external
+systems. You can produce written work and instructions.
+
+Return your result using:
+
+## Task Result
+
+## Work Completed
+
+## Remaining Actions
+
+## Recommended Next Step
+"""
+
+    response = client.chat.completions.create(
+        model="openai/gpt-oss-20b",
+        messages=[
+            {
+                "role": "user",
+                "content": task_prompt
+            }
+        ],
+        temperature=0.5,
+        max_completion_tokens=2048
+    )
+
+    return response.choices[0].message.content
 
     result = response.choices[0].message.content
 
