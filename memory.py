@@ -20,7 +20,14 @@ def setup():
                 created_at TEXT NOT NULL
             )
         """)
-
+        db.execute("""
+            CREATE TABLE IF NOT EXISTS task_outputs (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                task_id INTEGER NOT NULL UNIQUE,
+                output TEXT NOT NULL,
+                created_at TEXT NOT NULL
+            )
+        """)
         db.execute("""
             CREATE TABLE IF NOT EXISTS chat_messages (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -249,3 +256,31 @@ def delete_task(task_id):
             "DELETE FROM tasks WHERE id=?",
             (task_id,)
         )
+def save_task_output(task_id, output):
+
+    with connect() as db:
+        db.execute("""
+            INSERT INTO task_outputs
+            (task_id, output, created_at)
+            VALUES (?, ?, ?)
+            ON CONFLICT(task_id)
+            DO UPDATE SET
+                output=excluded.output,
+                created_at=excluded.created_at
+        """, (
+            task_id,
+            output,
+            datetime.now().isoformat()
+        ))
+
+
+def get_task_output(task_id):
+
+    with connect() as db:
+        row = db.execute("""
+            SELECT output
+            FROM task_outputs
+            WHERE task_id=?
+        """, (task_id,)).fetchone()
+
+    return row[0] if row else None
