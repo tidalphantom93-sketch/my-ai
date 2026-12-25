@@ -1,7 +1,7 @@
 
 import streamlit as st
 
-from agent import run_agent, run_planner
+from agent import run_agent, run_planner, run_task
 from memory import (
     setup,
     save_memory,
@@ -14,6 +14,8 @@ from memory import (
     get_tasks,
     update_task_status,
     delete_task
+    save_task_output,
+    get_task_output
 )
 
 # --------------------------------------------------
